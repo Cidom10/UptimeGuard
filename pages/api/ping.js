@@ -1,4 +1,4 @@
-import { db } from '../../../firebase';
+import { db } from '../../firebase';
 import { getDocs, collection, doc, updateDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 export async function GET() {
