@@ -1,5 +1,4 @@
 import { Button, Flex, Space, Text, Title } from '@mantine/core';
-import { Welcome } from '../components/Welcome/Welcome';
 import { useRouter } from 'next/router';
 
 export default function HomePage() {

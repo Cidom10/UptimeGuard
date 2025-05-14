@@ -1,6 +1,6 @@
 // Import the functions you need from the SDKs you need
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { doc, setDoc, serverTimestamp, getFirestore, query, collection, where, getDocs } from "firebase/firestore";
+import { doc, addDoc, setDoc, serverTimestamp, getFirestore, query, collection, where, getDocs, orderBy } from "firebase/firestore";
 import { getAuth } from "@firebase/auth";
 
 // TODO: Add SDKs for Firebase products that you want to use
@@ -39,15 +39,22 @@ export let getUserDoc = async (user) => {
 }
 
 export let createMonitorDoc = async (user, monitor) => {
-    const monitorRef = await doc(db, "MONITORS", user.uid);
-    await setDoc(monitorRef, {
+    const slug = monitor.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+    const monitorRef = collection(db, "MONITORS");
+    await addDoc(monitorRef, {
         name: monitor.name,
         url: monitor.url,
         intervalMinutes: monitor.intervalMinutes,
         publicStatus: monitor.publicStatus,
         createdAt: serverTimestamp(),
         uid: user.uid,
-        isUp: true
+        isUp: true,
+        isPaused: false,
+        slug: slug,
     });
 }
 
@@ -58,6 +65,28 @@ export let getUserMonitors = async (user) => {
         return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     } else {
         console.log(`No monitors found for user ${user.uid}`);
+        return [];
+    }
+}
+
+export let getMonitorBySlug = async (slug) => {
+    let q = query(collection(db, "MONITORS"), where("slug", "==", slug));
+    let snapshot = await getDocs(q);
+    if (!snapshot.empty) {
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))[0];
+    } else {
+        console.log(`No monitor found with slug ${slug}`);
+        return null;
+    }
+}
+
+export let getMonitorLogs = async (id) => {
+    let q = query(collection(db, "MONITOR_LOGS"), where("monitorId", "==", id), orderBy("timestamp", "desc"));
+    let snapshot = await getDocs(q);
+    if (!snapshot.empty) {
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    } else {
+        console.log(`No logs found for monitor ${id}`);
         return [];
     }
 }

@@ -1,13 +1,15 @@
-const functions = require('firebase-functions');
-import { functions }
-const admin = require('firebase-admin');
-const fetch = require('node-fetch');
+import { onSchedule } from 'firebase-functions/v2/scheduler';
+import functions from 'firebase-functions';
+import admin from 'firebase-admin';
+import fetch from 'node-fetch';
 
-admin.initializeApp();
+if (!admin.apps.length) {
+    admin.initializeApp();
+}
 const db = admin.firestore();
 
-exports.pingMonitors = functions.pubsub.schedule('every 5 minutes').onRun(async (context) => {
-    const monitorsSnapshot = await db.collection('monitors').where('isPaused', '==', false).get();
+export const pingMonitors = onSchedule('every 5 minutes', async (event) => {
+    const monitorsSnapshot = await db.collection('MONITORS').where('isPaused', '==', false).get();
     const updates = [];
 
     for (const doc of monitorsSnapshot.docs) {
@@ -25,10 +27,9 @@ exports.pingMonitors = functions.pubsub.schedule('every 5 minutes').onRun(async 
             isUp = false;
         }
 
-        const monitorRef = db.collection('monitors').doc(doc.id);
+        const monitorRef = db.collection('MONITORS').doc(doc.id);
+        const logRef = db.collection('MONITOR_LOGS').doc();
 
-        // Log the check
-        const logRef = db.collection('monitorLogs').doc();
         updates.push(logRef.set({
             monitorId: doc.id,
             isUp,
@@ -36,7 +37,6 @@ exports.pingMonitors = functions.pubsub.schedule('every 5 minutes').onRun(async 
             timestamp: admin.firestore.FieldValue.serverTimestamp(),
         }));
 
-        // Update the monitor doc
         updates.push(monitorRef.update({
             isUp,
             lastChecked: admin.firestore.FieldValue.serverTimestamp(),

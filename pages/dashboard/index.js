@@ -33,6 +33,9 @@ export default function DashboardPage() {
 
     const handleAddMonitor = async (newMonitor) => {
         await createMonitorDoc(user, newMonitor);
+        getUserMonitors(user).then((monitors) => {
+            setMonitors(monitors);
+        })
     };
 
     if (loading) {
@@ -61,6 +64,7 @@ export default function DashboardPage() {
 }
 
 let MonitorCards = ({ monitors }) => {
+    let router = useRouter();
     return <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="lg" w={"70vw"}>
         {monitors.map((monitor) => (
             <Card key={monitor.id} shadow="sm" radius="md" p="lg" withBorder w={"100%"} h={"150"}>
@@ -70,9 +74,12 @@ let MonitorCards = ({ monitors }) => {
                         {monitor.isUp ? 'UP' : 'DOWN'}
                     </Badge>
                 </Group>
-                <Text size="sm" mt="xs" color="dimmed">
+                <Text size="sm" mt="xs" c="dimmed" lineClamp={1}>
                     {monitor.url}
                 </Text>
+                <Button onClick={() => router.push(`/monitor/${monitor.slug}`)} mt="md" variant="light" fullWidth>
+                    View Logs
+                </Button>
             </Card>
         ))}
     </SimpleGrid>
