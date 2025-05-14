@@ -1,7 +1,7 @@
 import { db } from '../../firebase';
 import { getDocs, collection, doc, updateDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
-export async function GET() {
+export default async function GET() {
     try {
         const snapshot = await getDocs(collection(db, 'MONITORS'));
 
