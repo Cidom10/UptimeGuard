@@ -61,7 +61,8 @@
         "stylelint-config-standard-scss": "^14.0.0",
         "ts-jest": "^29.2.6",
         "typescript": "5.8.2",
-        "typescript-eslint": "^8.27.0"
+        "typescript-eslint": "^8.27.0",
+        "webpack": "^5.99.8"
     },
     "packageManager": "npm@10.9.0"
 }
