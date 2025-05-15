@@ -2,6 +2,7 @@ import { db } from '../../firebase';
 import { getDocs, collection, doc, updateDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 export default async function handler(req, res) {
+    let monsPinged = [];
     try {
         const snapshot = await getDocs(collection(db, 'MONITORS'));
         const monitorDocs = snapshot.docs;
@@ -54,6 +55,8 @@ export default async function handler(req, res) {
                     sentAt: serverTimestamp(),
                 });
             }
+
+            monsPinged.push(monitor.name)
         }));
 
         res.status(200).json({ message: "completed" });
