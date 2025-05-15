@@ -1,10 +1,13 @@
 import '@mantine/core/styles.css';
+import '@mantine/notifications/styles.css';
+import '@mantine/charts/styles.css';
 
 import Head from 'next/head';
 import { MantineProvider } from '@mantine/core';
 import { theme } from '../theme';
 import { useMantineColorScheme } from '@mantine/core';
 import { AuthProvider } from '../context/AuthContext';
+import { Notifications } from '@mantine/notifications';
 
 export default function App({ Component, pageProps }) {
 
@@ -20,6 +23,7 @@ export default function App({ Component, pageProps }) {
                     />
                     <link rel="shortcut icon" href="/favicon.svg" />
                 </Head>
+                <Notifications />
                 <Component {...pageProps} />
             </AuthProvider>
         </MantineProvider>

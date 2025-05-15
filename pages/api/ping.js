@@ -59,7 +59,7 @@ export default async function handler(req, res) {
             monsPinged.push(monitor.name)
         }));
 
-        res.status(200).json({ message: "completed" });
+        res.status(200).json({ message: "completed", monitors: monsPinged });
     } catch (err) {
         console.error('Ping check failed:', err);
         res.status(500).json({ error: err.message });

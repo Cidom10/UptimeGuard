@@ -1,6 +1,6 @@
 // Import the functions you need from the SDKs you need
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { doc, addDoc, setDoc, serverTimestamp, getFirestore, query, collection, where, getDocs, orderBy } from "firebase/firestore";
+import { doc, addDoc, setDoc, serverTimestamp, getFirestore, query, collection, where, getDocs, orderBy, deleteDoc } from "firebase/firestore";
 import { getAuth } from "@firebase/auth";
 
 // TODO: Add SDKs for Firebase products that you want to use
@@ -56,6 +56,22 @@ export let createMonitorDoc = async (user, monitor) => {
         isPaused: false,
         slug: slug,
     });
+}
+
+export let deleteMonitorDoc = async (id) => {
+    const monitorRef = doc(db, "MONITORS", id);
+    await deleteDoc(monitorRef);
+}
+export let updateMonitorDoc = async (id, monitor) => {
+    const monitorRef = doc(db, "MONITORS", id);
+    await setDoc(monitorRef, {
+        name: monitor.name,
+        url: monitor.url,
+        intervalMinutes: monitor.intervalMinutes,
+        publicStatus: monitor.publicStatus,
+        isPaused: monitor.isPaused,
+        updatedAt: serverTimestamp(),
+    }, { merge: true });
 }
 
 export let getUserMonitors = async (user) => {

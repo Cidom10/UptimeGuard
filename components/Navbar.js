@@ -28,7 +28,7 @@ export default function Navbar() {
         style={{ boxShadow: "0 2px 4px 0 rgba(0, 0, 0, 0.6)" }}
     >
         <Group>
-            <Title order={3} style={{ cursor: 'pointer' }} onClick={() => router.push('/')}>UptimeGuard</Title>
+            <Title order={3} style={{ cursor: 'pointer' }} onClick={() => router.push('/')}>StatusTrackr</Title>
             <Group style={{ borderLeft: `1px solid ${theme.colors.gray[4]}`, paddingLeft: theme.spacing.sm }}>
                 <Anchor href={"/dashboard"}>Dashboard</Anchor>
             </Group>
