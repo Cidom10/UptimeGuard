@@ -9,7 +9,7 @@ export default async function handler(req, res) {
         await Promise.all(monitorDocs.map(async (docSnap) => {
             const monitor = docSnap.data();
             const ref = doc(db, 'MONITORS', docSnap.id);
-            const logRef = doc(collection(db, 'monitorLogs'));
+            const logRef = doc(collection(db, 'MONITOR_LOGS'));
 
             const now = Date.now();
             const lastChecked = monitor.lastChecked?.toMillis?.() || 0;
@@ -46,7 +46,7 @@ export default async function handler(req, res) {
             });
 
             if (statusChanged) {
-                await setDoc(doc(collection(db, 'alerts')), {
+                await setDoc(doc(collection(db, 'ALERTS')), {
                     monitorId: docSnap.id,
                     userId: monitor.uid,
                     status: isUp ? 'recovered' : 'down',
