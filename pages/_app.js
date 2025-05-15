@@ -1,6 +1,5 @@
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
-import '@mantine/charts/styles.css';
 
 import Head from 'next/head';
 import { MantineProvider } from '@mantine/core';
