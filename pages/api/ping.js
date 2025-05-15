@@ -1,11 +1,12 @@
 import { db } from '../../firebase';
 import { getDocs, collection, doc, updateDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
-export default async function GET() {
+export default async function handler(req, res) {
     try {
         const snapshot = await getDocs(collection(db, 'MONITORS'));
+        const monitorDocs = snapshot.docs;
 
-        for (const docSnap of snapshot.docs) {
+        await Promise.all(monitorDocs.map(async (docSnap) => {
             const monitor = docSnap.data();
             const ref = doc(db, 'MONITORS', docSnap.id);
             const logRef = doc(collection(db, 'monitorLogs'));
@@ -15,19 +16,17 @@ export default async function GET() {
             const interval = monitor.intervalMinutes || 5;
             const nextPingDue = lastChecked + interval * 60 * 1000;
 
-            if (now < nextPingDue) {
-                continue;
-            }
+            if (now < nextPingDue) return;
 
             let isUp = false;
             let responseTime = null;
             const start = Date.now();
 
             try {
-                const res = await fetch(monitor.url, { method: 'GET', timeout: 8000 });
+                const res = await fetch(monitor.url, { method: 'GET', signal: AbortSignal.timeout?.(6000) });
                 responseTime = Date.now() - start;
                 isUp = res.ok;
-            } catch (err) {
+            } catch {
                 isUp = false;
             }
 
@@ -55,11 +54,11 @@ export default async function GET() {
                     sentAt: serverTimestamp(),
                 });
             }
-        }
+        }));
 
-        return new Response(JSON.stringify({ status: 'completed' }), { status: 200 });
+        res.status(200).json({ message: "completed" });
     } catch (err) {
         console.error('Ping check failed:', err);
-        return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+        res.status(500).json({ error: err.message });
     }
 }
